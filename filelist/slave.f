@@ -1,0 +1,9 @@
+./top_source/top_pkg.sv
+./top_source/top_if.sv
+./rtl/mac_if.sv
+./rtl/adder_core.sv
+./rtl/slave_core.sv
+./rtl/regfile.sv
+./rtl/top_matrixmultplier.sv
+./tb/tb_test.sv
+./tb/tb_matrix_check.sv

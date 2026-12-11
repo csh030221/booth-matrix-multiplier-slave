@@ -1,0 +1,12 @@
+/build/
+/work/
+/sim_lib/
+/logs/
+/prm/
+/oasysLogs/
+/output/
+/report/
+/transcript
+/modelsim.ini
+*.wlf
+*.vcd
