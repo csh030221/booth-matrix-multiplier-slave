@@ -7,7 +7,7 @@ foreach var {TECH_LEF CELL_LEF CELL_LIB} {
         error "Set $var to the absolute path of your technology input file."
     }
 }
-if {![file isfile $vcd]} {error "Run the original team example to generate $vcd."}
+if {![file isfile $vcd]} {error "Run tb_top_matrixmultplier to generate $vcd."}
 file mkdir $out
 
 read_lef $env(TECH_LEF)
@@ -20,7 +20,7 @@ foreach rtl {
     top_source/top_if.sv
     rtl/mac_if.sv
     rtl/regfile.sv
-    rtl/adder_core.sv
+    rtl/kogge_stone.sv
     rtl/slave_core.sv
     rtl/top_matrixmultplier.sv
 } {
@@ -35,6 +35,7 @@ optimize
 report_timing > [file join $out timing.rpt]
 report_area   > [file join $out area.rpt]
 report_power  > [file join $out power.rpt]
+report_design_metrics > [file join $out design_metrics.rpt]
 write_verilog [file join $out top_syn.v]
 write_db [file join $out mac_syn_result.odb]
 exit

@@ -2,20 +2,19 @@ module regfile (
     input  logic                   clk,
     input  logic                   rst_n,
     top_if.slave                   top_slave,
-    mac_if.master                  mac_master 
+    mac_if.master                  mac_master
 );
     import top_pkg::*;
 
-    input_reg_t     top_a_reg;      //a의 4비트 4세트 레지스터
-    input_reg_t     top_b_reg;      //b의 4비트 4세트 레지스터
-    addr_t          addr_reg;
+    input_reg_t          top_a_reg;      //a의 4비트 4세트 레지스터
+    input_reg_t          top_b_reg;      //b의 4비트 4세트 레지스터
+    addr_t               addr_reg;
 
     output_bus_t         c11_reg;
 
     typedef enum logic {
         IDLE = 1'b0,
         RUN = 1'b1
-        //DONE
     } state_t;
 
     typedef enum logic [1:0] {
@@ -33,19 +32,18 @@ module regfile (
     assign mac_master.b_in = top_b_reg[INPUT_WIDTH * {k, idx[0]} +: INPUT_WIDTH];
 
     assign top_slave.busy = (state != IDLE);
+    assign top_slave.valid_out = (idx == C22) && (state == IDLE);
 
     always_ff @(posedge clk or negedge rst_n) begin
         if (!rst_n) begin
             state               <= IDLE;
-            top_slave.valid_out <= 1'b0;
             mac_master.valid_in <= 1'b0;
-            k                   <= 1'b0;
+            //k                   <= 1'b0;
             idx                 <= C11;
-        end 
+        end
         else begin
             case (state)
                 IDLE: begin
-                    top_slave.valid_out <= 1'b0;
                     mac_master.valid_in <= 1'b0;
                     k                   <= 1'b0;
                     idx                 <= C11;
@@ -59,29 +57,21 @@ module regfile (
                         k                   <= 1'b0;
                         mac_master.valid_in <= 1'b0;
                         if (idx == C22) begin
-                            //state <= DONE;
-                            top_slave.valid_out <= 1'b1;
                             mac_master.valid_in <= 1'b0;
                             state               <= IDLE;
                         end else begin
                             idx   <= state_counter'(idx + 1'b1);
                         end
-                    end 
+                    end
                     else if (!mac_master.busy) begin
                         mac_master.valid_in <= 1'b1;
-                    end 
+                    end
                     else begin
                         k                   <= 1'b1;
                         mac_master.valid_in <= 1'b0;
                     end
                 end
-/*
-                DONE: begin
-                    top_slave.valid_out <= 1'b1;
-                    mac_master.valid_in <= 1'b0;
-                    state               <= IDLE;
-                end
-*/
+
                 default: state <= IDLE;
             endcase
         end
@@ -94,7 +84,7 @@ module regfile (
             addr_reg  <= top_slave.input_addr;
         end
 
-      
+
         else if (state == RUN && mac_master.valid_out) begin
             case (idx)
                 C11: c11_reg                          <= mac_master.c_out; // C11 저장

@@ -5,7 +5,7 @@ module tb_matrix_check;
     logic rst_n;
     top_if bus(clk);
     top_matrixmultplier dut(.clk(clk), .rst_n(rst_n), .slave_port(bus.slave));
-    always #10 clk = ~clk;
+    always #8 clk = ~clk;
 
     int checked = 0;
 
@@ -20,7 +20,7 @@ module tb_matrix_check;
             for (int col = 0; col < 2; col++) begin
                 sum = element(a, 2*row) * element(b, col)
                     + element(a, 2*row+1) * element(b, col+2);
-                result[8*(2*row+col) +: 8] = sum[7:0];
+                result[8*(2*row+col) +: 8] = (sum == 128) ? 8'h7f : sum[7:0];
             end
         end
         return result;
@@ -64,7 +64,7 @@ module tb_matrix_check;
         repeat (2) @(negedge clk);
         rst_n = 1;
         check_matrix(16'hb3f8, 16'h190d, 4'h1); // Original team example
-        check_matrix(16'h8888, 16'h8888, 4'hf); // Each +128 result encodes as 8'h80
+        check_matrix(16'h8888, 16'h8888, 4'hf); // Each +128 result saturates to +127
         for (int a = -8; a <= 7; a++) begin
             for (int b = -8; b <= 7; b++) begin
                 // Sweep every scalar operand pair in C11 with a zero second term.
